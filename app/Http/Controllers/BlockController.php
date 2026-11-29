@@ -27,7 +27,12 @@ class BlockController extends Controller
     {
         $blocks = Block::query()
             ->where('blocker_id', $request->user()->getKey())
-            ->with('blocked:id,name')
+            // Foto y universidad para la lista de Bloqueados de la app (T-22), como en WhatsApp.
+            ->with([
+                'blocked:id,name,university_id',
+                'blocked.university:id,short_name',
+                'blocked.profile.photos' => fn ($photos) => $photos->orderBy('position'),
+            ])
             ->orderByDesc('created_at')
             ->paginate(50);
 
@@ -35,6 +40,8 @@ class BlockController extends Controller
             'data' => $blocks->getCollection()->map(fn (Block $block): array => [
                 'user_id' => $block->blocked_id,
                 'name' => $block->blocked?->name,
+                'university' => $block->blocked?->university?->short_name,
+                'photo_url' => $block->blocked?->profile?->photos->first()?->temporaryUrl(),
                 'blocked_at' => $block->created_at?->toIso8601String(),
             ]),
             'meta' => [

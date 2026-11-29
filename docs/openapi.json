@@ -3692,6 +3692,18 @@
                                                     "name": {
                                                         "type": "string"
                                                     },
+                                                    "university": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "photo_url": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
                                                     "blocked_at": {
                                                         "type": [
                                                             "string",
@@ -3702,6 +3714,8 @@
                                                 "required": [
                                                     "user_id",
                                                     "name",
+                                                    "university",
+                                                    "photo_url",
                                                     "blocked_at"
                                                 ]
                                             }
