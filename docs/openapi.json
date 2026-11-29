@@ -5594,13 +5594,14 @@
             },
             "post": {
                 "operationId": "admin.groups.store",
+                "summary": "Crea un grupo oficial. Con `image` (multipart) se guarda tambi\u00e9n su portada (T-61)",
                 "tags": [
                     "Administraci\u00f3n"
                 ],
                 "requestBody": {
                     "required": true,
                     "content": {
-                        "application/json": {
+                        "multipart/form-data": {
                             "schema": {
                                 "$ref": "#/components/schemas/StoreOfficialGroupRequest"
                             }
@@ -5621,6 +5622,25 @@
                                     },
                                     "required": [
                                         "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "No fue posible guardar la imagen."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
                                     ]
                                 }
                             }
@@ -8148,6 +8168,15 @@
                             "null"
                         ],
                         "description": "Estudiante que administrar\u00e1 el grupo: el staff no usa las funciones sociales."
+                    },
+                    "image": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "binary",
+                        "contentMediaType": "application/octet-stream",
+                        "description": "Portada opcional (T-61): el staff no puede usar `POST /groups/{group}/image`, que es de los\nestudiantes que administran el grupo, as\u00ed que la manda al crearlo."
                     }
                 },
                 "required": [
