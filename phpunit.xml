@@ -27,6 +27,10 @@
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="DB_URL" value=""/>
         <env name="SMS_DRIVER" value="log"/>
+        <!-- Las pruebas simulan `s3` con Storage::fake; sin esto, un `.env` local con `local` se colaba. -->
+        <env name="PROFILE_PHOTOS_DISK" value="s3"/>
+        <env name="GROUP_IMAGES_DISK" value="s3"/>
+        <env name="CHAT_IMAGES_DISK" value="s3"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
