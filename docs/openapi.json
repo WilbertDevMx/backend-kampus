@@ -28,6 +28,10 @@
             "description": "Activar, confirmar y desactivar el c\u00f3digo de la app de autenticaci\u00f3n, y los c\u00f3digos de respaldo (T-47)."
         },
         {
+            "name": "Universidades",
+            "description": "Cat\u00e1logo de universidades participantes (T-58)."
+        },
+        {
             "name": "Perfil",
             "description": "Datos del perfil, intereses y fotos (T-07, T-49)."
         },
@@ -2111,6 +2115,41 @@
                                     },
                                     "required": [
                                         "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/universities": {
+            "get": {
+                "operationId": "universities.index",
+                "summary": "Universidades activas, por nombre corto. La app las usa para sus filtros y formularios en lugar de\ntener fijos los ids, que cambian entre bases de datos. Es corto, as\u00ed que no se pagina",
+                "tags": [
+                    "Universidades"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `UniversityResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/UniversityResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
                                     ]
                                 }
                             }
@@ -8164,6 +8203,26 @@
                     "password_confirmation"
                 ],
                 "title": "StoreStaffRequest"
+            },
+            "UniversityResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "short_name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "short_name"
+                ],
+                "title": "UniversityResource"
             },
             "UpdateGroupRequest": {
                 "type": "object",

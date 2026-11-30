@@ -30,6 +30,7 @@ use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SmsPasswordRecoveryController;
 use App\Http\Controllers\SwipeController;
+use App\Http\Controllers\UniversityController;
 use App\Http\Controllers\UserLocationController;
 use App\Http\Controllers\VideoCallController;
 use App\Http\Controllers\ZoneController;
@@ -80,6 +81,9 @@ Route::post('/forgot-password/sms/verify', [SmsPasswordRecoveryController::class
 // Rutas de usuario: requieren token y correo verificado (RF-01).
 Route::middleware(['auth:sanctum', 'verified'])->group(function () {
     Route::get('/user', fn (Request $request) => new UserResource($request->user()))->name('user.show');
+
+    // Catálogo de universidades activas, para estudiantes y staff (T-58).
+    Route::get('/universities', [UniversityController::class, 'index'])->name('universities.index');
 
     // Aviso de privacidad, normas de comunidad y eliminación de la cuenta (T-23, RF-04 y RF-16).
     Route::post('/legal/accept', [AccountController::class, 'acceptLegal'])->name('legal.accept');
