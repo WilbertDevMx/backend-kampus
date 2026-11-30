@@ -17,11 +17,12 @@ return [
 
     'profile_photos_disk' => env('PROFILE_PHOTOS_DISK', 's3'),
 
-    // Imágenes de los grupos (T-17): también en el bucket privado, con URL firmada.
-    'group_images_disk' => env('GROUP_IMAGES_DISK', 's3'),
+    // Imágenes de los grupos (T-17): también en el bucket privado, con URL firmada. Sin valor propio usan
+    // el mismo disco que las fotos de perfil (en local sin S3, `PROFILE_PHOTOS_DISK=local` basta para las tres).
+    'group_images_disk' => env('GROUP_IMAGES_DISK', env('PROFILE_PHOTOS_DISK', 's3')),
 
     // Imágenes del chat (T-15): bucket privado y URL firmada, solo para los dos del match.
-    'chat_images_disk' => env('CHAT_IMAGES_DISK', 's3'),
+    'chat_images_disk' => env('CHAT_IMAGES_DISK', env('PROFILE_PHOTOS_DISK', 's3')),
 
     /*
     |--------------------------------------------------------------------------
