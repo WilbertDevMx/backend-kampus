@@ -3118,6 +3118,48 @@
                 }
             }
         },
+        "/matches/{match}": {
+            "get": {
+                "operationId": "matches.show",
+                "summary": "Info de un match (T-22): perfil completo de la otra persona con sus fotos actuales, intereses (marcando\nlos que tienen en com\u00fan) y grupos aprobados en com\u00fan. Un match bloqueado o con una cuenta suspendida\nresponde `404`, igual que uno ajeno",
+                "tags": [
+                    "Matches"
+                ],
+                "parameters": [
+                    {
+                        "name": "match",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`MatchProfileResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/MatchProfileResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/matches/{match}/messages": {
             "get": {
                 "operationId": "matches.messages.index",
@@ -3650,6 +3692,18 @@
                                                     "name": {
                                                         "type": "string"
                                                     },
+                                                    "university": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "photo_url": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
                                                     "blocked_at": {
                                                         "type": [
                                                             "string",
@@ -3660,6 +3714,8 @@
                                                 "required": [
                                                     "user_id",
                                                     "name",
+                                                    "university",
+                                                    "photo_url",
                                                     "blocked_at"
                                                 ]
                                             }
@@ -7568,6 +7624,225 @@
                     "password"
                 ],
                 "title": "LoginRequest"
+            },
+            "MatchProfileResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "matched_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "user": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "university": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "properties": {
+                                    "id": {
+                                        "type": "integer"
+                                    },
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "short_name": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "name",
+                                    "short_name"
+                                ]
+                            },
+                            "career": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "semester": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "age": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "bio": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "interests": {
+                                "anyOf": [
+                                    {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "category": {
+                                                    "type": "string"
+                                                },
+                                                "shared": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "category",
+                                                "shared"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "category": {
+                                                    "type": "string"
+                                                },
+                                                "shared": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "category",
+                                                "shared"
+                                            ]
+                                        }
+                                    }
+                                ]
+                            },
+                            "photos": {
+                                "anyOf": [
+                                    {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "position": {
+                                                    "type": "integer"
+                                                },
+                                                "temporary_url": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "position",
+                                                "temporary_url"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "position": {
+                                                    "type": "string"
+                                                },
+                                                "temporary_url": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "position",
+                                                "temporary_url"
+                                            ]
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "university",
+                            "career",
+                            "semester",
+                            "age",
+                            "bio",
+                            "interests",
+                            "photos"
+                        ]
+                    },
+                    "shared_groups": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "is_official": {
+                                    "type": "boolean"
+                                },
+                                "image_url": {
+                                    "type": "null"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "name",
+                                "is_official",
+                                "image_url"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "matched_at",
+                    "user",
+                    "shared_groups"
+                ],
+                "title": "MatchProfileResource"
             },
             "MatchResource": {
                 "type": "object",

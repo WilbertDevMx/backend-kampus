@@ -152,6 +152,8 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
 
         // Matches (T-10, RF-07).
         Route::get('/matches', [MatchController::class, 'index'])->name('matches.index');
+        // Info del match (T-22): perfil completo y grupos en común; desde ahí se bloquea o reporta.
+        Route::get('/matches/{match}', [MatchController::class, 'show'])->whereNumber('match')->name('matches.show');
         Route::prefix('matches/{match}')
             ->whereNumber('match')
             ->name('matches.messages.')

@@ -39,7 +39,9 @@ class BlockApiTest extends TestCase
         $this->getJson('/api/blocks')
             ->assertOk()
             ->assertJsonPath('data.0.user_id', $luis->id)
-            ->assertJsonPath('data.0.name', $luis->name);
+            ->assertJsonPath('data.0.name', $luis->name)
+            ->assertJsonPath('data.0.university', $this->utt->short_name)
+            ->assertJsonPath('data.0.photo_url', null);
 
         $this->deleteJson("/api/blocks/{$luis->id}")->assertNoContent();
         $this->deleteJson("/api/blocks/{$luis->id}")->assertNotFound();
