@@ -28,6 +28,7 @@ use App\Http\Controllers\ProfilePhotoController;
 use App\Http\Controllers\RecoverPasswordController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ResendVerificationEmailController;
 use App\Http\Controllers\SmsPasswordRecoveryController;
 use App\Http\Controllers\SwipeController;
 use App\Http\Controllers\UniversityController;
@@ -48,6 +49,11 @@ Route::post('/register', [RegisterController::class, 'store'])
 Route::get('/email/verify/{id}/{hash}', EmailVerificationController::class)
     ->middleware('signed:relative')
     ->name('verification.verify');
+
+// Reenviar el correo de verificación desde la pantalla "Revisa tu correo" de la app (DEF-48).
+Route::post('/email/verification-notification', ResendVerificationEmailController::class)
+    ->middleware('throttle:6,1')
+    ->name('verification.send');
 
 Route::post('/login', [AuthTokenController::class, 'store'])->name('auth.login');
 

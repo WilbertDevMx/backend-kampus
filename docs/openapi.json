@@ -218,6 +218,70 @@
                 "security": []
             }
         },
+        "/email/verification-notification": {
+            "post": {
+                "operationId": "verification.send",
+                "description": "Solo manda el correo si la cuenta existe y no est\u00e1 verificada, y como m\u00e1ximo uno por minuto al mismo correo.",
+                "summary": "Reenviar el correo de verificaci\u00f3n",
+                "tags": [
+                    "Autenticaci\u00f3n"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ResendVerificationEmailRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "Si tu cuenta est\u00e1 pendiente de verificar, te enviamos un nuevo correo."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": []
+            }
+        },
         "/login": {
             "post": {
                 "operationId": "auth.login",
@@ -8253,6 +8317,21 @@
                     "otro"
                 ],
                 "title": "ReportReason"
+            },
+            "ResendVerificationEmailRequest": {
+                "type": "object",
+                "description": "Pedir otra vez el correo de verificaci\u00f3n del registro (DEF-48).",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 255
+                    }
+                },
+                "required": [
+                    "email"
+                ],
+                "title": "ResendVerificationEmailRequest"
             },
             "ResetPasswordRequest": {
                 "type": "object",

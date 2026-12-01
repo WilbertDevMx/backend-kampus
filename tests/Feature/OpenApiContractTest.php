@@ -50,6 +50,7 @@ class OpenApiContractTest extends TestCase
 
         $this->assertSame([
             'GET /email/verify/{id}/{hash}',
+            'POST /email/verification-notification',
             'POST /forgot-password',
             'POST /forgot-password/sms',
             'POST /forgot-password/sms/verify',
