@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Messages;
 
+use App\Events\MessageDeleted;
 use App\Events\MessageSent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Messages\StoreMessageRequest;
@@ -14,13 +15,14 @@ use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use InvalidArgumentException;
 
-#[Group('Mensajes', 'Chat entre matches con texto o imagen (T-14, T-15).', weight: 9)]
+#[Group('Mensajes', 'Chat entre matches con texto, imagen o ubicación (T-14, T-15, T-32).', weight: 9)]
 class MessageController extends Controller
 {
     private const DEFAULT_PER_PAGE = 50;
@@ -50,6 +52,20 @@ class MessageController extends Controller
         $user = $request->user();
         $conversation = $this->visibleMatch($user, $match);
         $image = $request->file('image');
+
+        // Ubicación (T-32, RF-20): la app la manda solo después de que el estudiante confirma.
+        if ($request->validated('latitude') !== null) {
+            $message = $conversation->messages()->create([
+                'sender_id' => $user->getKey(),
+                'type' => Message::TYPE_LOCATION,
+                'latitude' => round((float) $request->validated('latitude'), 6),
+                'longitude' => round((float) $request->validated('longitude'), 6),
+            ]);
+
+            MessageSent::dispatch($message);
+
+            return (new MessageResource($message))->response()->setStatusCode(201);
+        }
 
         if ($image === null) {
             $message = $conversation->messages()->create([
@@ -117,6 +133,28 @@ class MessageController extends Controller
                 'read_count' => $readCount,
             ],
         ]);
+    }
+
+    /**
+     * Eliminar una ubicación compartida.
+     *
+     * Solo quien la mandó, y solo los mensajes de ubicación (T-32): se borra para los dos y a la otra persona
+     * le llega `message.deleted` por el canal del chat.
+     */
+    public function destroy(Request $request, int $match, int $message): Response
+    {
+        $user = $request->user();
+        $conversation = $this->visibleMatch($user, $match);
+        $target = $conversation->messages()->whereKey($message)->firstOrFail();
+
+        abort_if((int) $target->sender_id !== (int) $user->getKey(), 403, 'Solo quien envió el mensaje puede eliminarlo.');
+        abort_if($target->type !== Message::TYPE_LOCATION, 422, 'Solo se pueden eliminar las ubicaciones compartidas.');
+
+        $target->delete();
+
+        MessageDeleted::dispatch($conversation->getKey(), $message);
+
+        return response()->noContent();
     }
 
     private function visibleMatch(User $user, int $matchId): UserMatch

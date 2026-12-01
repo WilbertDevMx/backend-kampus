@@ -163,6 +163,11 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
                     ->middleware('throttle:30,1')
                     ->name('store');
                 Route::patch('/messages/read', [MessageController::class, 'markRead'])->name('read');
+                // El emisor elimina una ubicación que compartió (T-32).
+                Route::delete('/messages/{message}', [MessageController::class, 'destroy'])
+                    ->whereNumber('message')
+                    ->middleware('throttle:30,1')
+                    ->name('destroy');
             });
 
         // Videollamada 1 a 1 con LiveKit (T-19, RF-10).
