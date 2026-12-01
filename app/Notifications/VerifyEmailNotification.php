@@ -5,6 +5,7 @@ namespace App\Notifications;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\URL;
@@ -38,5 +39,22 @@ class VerifyEmailNotification extends VerifyEmail implements ShouldQueue
 
         return rtrim((string) Config::get('app.frontend_url'), '/').'/auth/verify-email?'
             .http_build_query(['id' => $id, 'hash' => $hash] + $signature);
+    }
+
+    /**
+     * Textos en español (DEF-47): el correo de Laravel viene en inglés ("Verify Email Address").
+     */
+    protected function buildMailMessage($url): MailMessage
+    {
+        $minutes = Config::get('auth.verification.expire', 60);
+
+        return (new MailMessage)
+            ->subject('Verifica tu correo de Kampus')
+            ->greeting('Hola')
+            ->line('Gracias por registrarte en Kampus. Toca el botón para verificar tu correo institucional y activar tu cuenta.')
+            ->action('Verificar correo', $url)
+            ->line("El enlace vence en {$minutes} minutos.")
+            ->line('Si no creaste una cuenta en Kampus, ignora este correo.')
+            ->salutation('El equipo de Kampus');
     }
 }

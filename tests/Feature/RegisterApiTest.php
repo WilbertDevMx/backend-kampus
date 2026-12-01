@@ -182,6 +182,24 @@ class RegisterApiTest extends TestCase
         $this->assertNotNull($user->fresh()->email_verified_at);
     }
 
+    public function test_verification_email_is_written_in_spanish(): void
+    {
+        app()->setLocale('es');
+        $user = User::factory()->unverified()->create();
+
+        $mail = (new VerifyEmailNotification)->toMail($user);
+
+        $this->assertSame('Verifica tu correo de Kampus', $mail->subject);
+        $this->assertSame('Verificar correo', $mail->actionText);
+
+        // El pie de la plantilla de Laravel también sale en español (lang/es.json).
+        $html = (string) $mail->render();
+        $this->assertStringContainsString('Si el botón "Verificar correo" no funciona', html_entity_decode($html, ENT_QUOTES));
+        $this->assertStringContainsString('Todos los derechos reservados.', $html);
+        $this->assertStringNotContainsString('Verify Email Address', $html);
+        $this->assertStringNotContainsString("If you're having trouble", html_entity_decode($html, ENT_QUOTES));
+    }
+
     public function test_verification_rejects_a_tampered_signature(): void
     {
         $user = User::factory()->create();
