@@ -53,7 +53,7 @@
         },
         {
             "name": "Mensajes",
-            "description": "Chat entre matches con texto o imagen (T-14, T-15)."
+            "description": "Chat entre matches con texto, imagen o ubicaci\u00f3n (T-14, T-15, T-32)."
         },
         {
             "name": "Videollamada",
@@ -3485,6 +3485,105 @@
                                     },
                                     "required": [
                                         "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/matches/{match}/messages/{message}": {
+            "delete": {
+                "operationId": "matches.messages.destroy",
+                "description": "Solo quien la mand\u00f3, y solo los mensajes de ubicaci\u00f3n (T-32): se borra para los dos y a la otra persona\nle llega `message.deleted` por el canal del chat.",
+                "summary": "Eliminar una ubicaci\u00f3n compartida",
+                "tags": [
+                    "Mensajes"
+                ],
+                "parameters": [
+                    {
+                        "name": "match",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "message",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                "Solo quien envi\u00f3 el mensaje puede eliminarlo."
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                "Solo se pueden eliminar las ubicaciones compartidas."
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
                                     ]
                                 }
                             }
@@ -7941,6 +8040,31 @@
                         ],
                         "description": "Solo en los mensajes de tipo `image` (T-15): URL firmada que vence a los 15 minutos."
                     },
+                    "location": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "Solo en los mensajes de tipo `location` (T-32): el punto que comparti\u00f3 quien lo mand\u00f3.",
+                        "properties": {
+                            "latitude": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "longitude": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "latitude",
+                            "longitude"
+                        ]
+                    },
                     "read_at": {
                         "type": [
                             "string",
@@ -7961,6 +8085,7 @@
                     "type",
                     "body",
                     "image_url",
+                    "location",
                     "read_at",
                     "created_at"
                 ],
@@ -8391,7 +8516,7 @@
             },
             "StoreMessageRequest": {
                 "type": "object",
-                "description": "Un mensaje es texto (`body`, T-14) o una imagen (`image`, T-15). La imagen puede llevar un texto opcional.",
+                "description": "Un mensaje es texto (`body`, T-14), una imagen (`image`, T-15) con un texto opcional, o una ubicaci\u00f3n\n(`latitude` y `longitude`, T-32) sin texto.",
                 "properties": {
                     "body": {
                         "type": [
@@ -8408,6 +8533,23 @@
                         "format": "binary",
                         "contentMediaType": "application/octet-stream",
                         "description": "Maximum file size: 5120 kilobytes."
+                    },
+                    "latitude": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "description": "La app manda la ubicaci\u00f3n solo despu\u00e9s de que el estudiante la confirma (RNF-11).",
+                        "minimum": -90,
+                        "maximum": 90
+                    },
+                    "longitude": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "minimum": -180,
+                        "maximum": 180
                     }
                 },
                 "title": "StoreMessageRequest"

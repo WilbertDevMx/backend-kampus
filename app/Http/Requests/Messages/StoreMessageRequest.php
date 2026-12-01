@@ -6,7 +6,8 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Un mensaje es texto (`body`, T-14) o una imagen (`image`, T-15). La imagen puede llevar un texto opcional.
+ * Un mensaje es texto (`body`, T-14), una imagen (`image`, T-15) con un texto opcional, o una ubicación
+ * (`latitude` y `longitude`, T-32) sin texto.
  */
 class StoreMessageRequest extends FormRequest
 {
@@ -22,8 +23,11 @@ class StoreMessageRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'body' => ['required_without:image', 'nullable', 'string', 'max:5000'],
+            'body' => ['required_without_all:image,latitude', 'nullable', 'string', 'max:5000'],
             'image' => ['nullable', 'file', 'image', 'mimes:jpg,jpeg,png', 'max:'.self::MAX_IMAGE_KB],
+            // La app manda la ubicación solo después de que el estudiante la confirma (RNF-11).
+            'latitude' => ['bail', 'nullable', 'required_with:longitude', 'prohibits:image,body', 'numeric', 'between:-90,90'],
+            'longitude' => ['bail', 'nullable', 'required_with:latitude', 'numeric', 'between:-180,180'],
         ];
     }
 
@@ -33,7 +37,7 @@ class StoreMessageRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'body.required_without' => 'El mensaje no puede estar vacío.',
+            'body.required_without_all' => 'El mensaje no puede estar vacío.',
             'body.string' => 'El mensaje debe ser texto.',
             'body.max' => 'El mensaje no puede exceder 5000 caracteres.',
             // Si el archivo pasa del límite de PHP (6 MB en producción), llega con error y falla `uploaded`.
@@ -42,6 +46,13 @@ class StoreMessageRequest extends FormRequest
             'image.image' => 'El archivo debe ser una imagen JPG o PNG.',
             'image.mimes' => 'El archivo debe ser una imagen JPG o PNG.',
             'image.max' => 'La imagen no puede pesar más de 5 MB.',
+            'latitude.required_with' => 'Falta la latitud de la ubicación.',
+            'longitude.required_with' => 'Falta la longitud de la ubicación.',
+            'latitude.prohibits' => 'La ubicación se envía sola, sin imagen ni texto.',
+            'latitude.numeric' => 'La ubicación no es válida.',
+            'longitude.numeric' => 'La ubicación no es válida.',
+            'latitude.between' => 'La ubicación no es válida.',
+            'longitude.between' => 'La ubicación no es válida.',
         ];
     }
 }
