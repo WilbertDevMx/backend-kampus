@@ -28,6 +28,10 @@
             "description": "Activar, confirmar y desactivar el c\u00f3digo de la app de autenticaci\u00f3n, y los c\u00f3digos de respaldo (T-47)."
         },
         {
+            "name": "Universidades",
+            "description": "Cat\u00e1logo de universidades participantes (T-58)."
+        },
+        {
             "name": "Perfil",
             "description": "Datos del perfil, intereses y fotos (T-07, T-49)."
         },
@@ -49,7 +53,7 @@
         },
         {
             "name": "Mensajes",
-            "description": "Chat entre matches con texto o imagen (T-14, T-15)."
+            "description": "Chat entre matches con texto, imagen o ubicaci\u00f3n (T-14, T-15, T-32)."
         },
         {
             "name": "Videollamada",
@@ -2122,6 +2126,41 @@
                 }
             }
         },
+        "/universities": {
+            "get": {
+                "operationId": "universities.index",
+                "summary": "Universidades activas, por nombre corto. La app las usa para sus filtros y formularios en lugar de\ntener fijos los ids, que cambian entre bases de datos. Es corto, as\u00ed que no se pagina",
+                "tags": [
+                    "Universidades"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Array of `UniversityResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/UniversityResource"
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/zones": {
             "get": {
                 "operationId": "zones.index",
@@ -3079,6 +3118,48 @@
                 }
             }
         },
+        "/matches/{match}": {
+            "get": {
+                "operationId": "matches.show",
+                "summary": "Info de un match (T-22): perfil completo de la otra persona con sus fotos actuales, intereses (marcando\nlos que tienen en com\u00fan) y grupos aprobados en com\u00fan. Un match bloqueado o con una cuenta suspendida\nresponde `404`, igual que uno ajeno",
+                "tags": [
+                    "Matches"
+                ],
+                "parameters": [
+                    {
+                        "name": "match",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`MatchProfileResource`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/MatchProfileResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/matches/{match}/messages": {
             "get": {
                 "operationId": "matches.messages.index",
@@ -3415,6 +3496,105 @@
                 }
             }
         },
+        "/matches/{match}/messages/{message}": {
+            "delete": {
+                "operationId": "matches.messages.destroy",
+                "description": "Solo quien la mand\u00f3, y solo los mensajes de ubicaci\u00f3n (T-32): se borra para los dos y a la otra persona\nle llega `message.deleted` por el canal del chat.",
+                "summary": "Eliminar una ubicaci\u00f3n compartida",
+                "tags": [
+                    "Mensajes"
+                ],
+                "parameters": [
+                    {
+                        "name": "match",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "message",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "No content"
+                    },
+                    "403": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                "Solo quien envi\u00f3 el mensaje puede eliminarlo."
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "An error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                "Solo se pueden eliminar las ubicaciones compartidas."
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/matches/{match}/call": {
             "post": {
                 "operationId": "matches.call.start",
@@ -3611,6 +3791,18 @@
                                                     "name": {
                                                         "type": "string"
                                                     },
+                                                    "university": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "photo_url": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
                                                     "blocked_at": {
                                                         "type": [
                                                             "string",
@@ -3621,6 +3813,8 @@
                                                 "required": [
                                                     "user_id",
                                                     "name",
+                                                    "university",
+                                                    "photo_url",
                                                     "blocked_at"
                                                 ]
                                             }
@@ -5555,13 +5749,14 @@
             },
             "post": {
                 "operationId": "admin.groups.store",
+                "summary": "Crea un grupo oficial. Con `image` (multipart) se guarda tambi\u00e9n su portada (T-61)",
                 "tags": [
                     "Administraci\u00f3n"
                 ],
                 "requestBody": {
                     "required": true,
                     "content": {
-                        "application/json": {
+                        "multipart/form-data": {
                             "schema": {
                                 "$ref": "#/components/schemas/StoreOfficialGroupRequest"
                             }
@@ -5582,6 +5777,25 @@
                                     },
                                     "required": [
                                         "data"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "const": "No fue posible guardar la imagen."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
                                     ]
                                 }
                             }
@@ -7510,6 +7724,225 @@
                 ],
                 "title": "LoginRequest"
             },
+            "MatchProfileResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "matched_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "user": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string"
+                            },
+                            "university": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "properties": {
+                                    "id": {
+                                        "type": "integer"
+                                    },
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "short_name": {
+                                        "type": "string"
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "name",
+                                    "short_name"
+                                ]
+                            },
+                            "career": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "semester": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "age": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "bio": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "interests": {
+                                "anyOf": [
+                                    {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "category": {
+                                                    "type": "string"
+                                                },
+                                                "shared": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "category",
+                                                "shared"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "category": {
+                                                    "type": "string"
+                                                },
+                                                "shared": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "category",
+                                                "shared"
+                                            ]
+                                        }
+                                    }
+                                ]
+                            },
+                            "photos": {
+                                "anyOf": [
+                                    {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "position": {
+                                                    "type": "integer"
+                                                },
+                                                "temporary_url": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "position",
+                                                "temporary_url"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "string"
+                                                },
+                                                "position": {
+                                                    "type": "string"
+                                                },
+                                                "temporary_url": {
+                                                    "type": "string"
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "position",
+                                                "temporary_url"
+                                            ]
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "university",
+                            "career",
+                            "semester",
+                            "age",
+                            "bio",
+                            "interests",
+                            "photos"
+                        ]
+                    },
+                    "shared_groups": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": "integer"
+                                },
+                                "name": {
+                                    "type": "string"
+                                },
+                                "is_official": {
+                                    "type": "boolean"
+                                },
+                                "image_url": {
+                                    "type": "null"
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "name",
+                                "is_official",
+                                "image_url"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "matched_at",
+                    "user",
+                    "shared_groups"
+                ],
+                "title": "MatchProfileResource"
+            },
             "MatchResource": {
                 "type": "object",
                 "properties": {
@@ -7607,6 +8040,31 @@
                         ],
                         "description": "Solo en los mensajes de tipo `image` (T-15): URL firmada que vence a los 15 minutos."
                     },
+                    "location": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "description": "Solo en los mensajes de tipo `location` (T-32): el punto que comparti\u00f3 quien lo mand\u00f3.",
+                        "properties": {
+                            "latitude": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "longitude": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "latitude",
+                            "longitude"
+                        ]
+                    },
                     "read_at": {
                         "type": [
                             "string",
@@ -7627,6 +8085,7 @@
                     "type",
                     "body",
                     "image_url",
+                    "location",
                     "read_at",
                     "created_at"
                 ],
@@ -8057,7 +8516,7 @@
             },
             "StoreMessageRequest": {
                 "type": "object",
-                "description": "Un mensaje es texto (`body`, T-14) o una imagen (`image`, T-15). La imagen puede llevar un texto opcional.",
+                "description": "Un mensaje es texto (`body`, T-14), una imagen (`image`, T-15) con un texto opcional, o una ubicaci\u00f3n\n(`latitude` y `longitude`, T-32) sin texto.",
                 "properties": {
                     "body": {
                         "type": [
@@ -8074,6 +8533,23 @@
                         "format": "binary",
                         "contentMediaType": "application/octet-stream",
                         "description": "Maximum file size: 5120 kilobytes."
+                    },
+                    "latitude": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "description": "La app manda la ubicaci\u00f3n solo despu\u00e9s de que el estudiante la confirma (RNF-11).",
+                        "minimum": -90,
+                        "maximum": 90
+                    },
+                    "longitude": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "minimum": -180,
+                        "maximum": 180
                     }
                 },
                 "title": "StoreMessageRequest"
@@ -8109,6 +8585,15 @@
                             "null"
                         ],
                         "description": "Estudiante que administrar\u00e1 el grupo: el staff no usa las funciones sociales."
+                    },
+                    "image": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "binary",
+                        "contentMediaType": "application/octet-stream",
+                        "description": "Portada opcional (T-61): el staff no puede usar `POST /groups/{group}/image`, que es de los\nestudiantes que administran el grupo, as\u00ed que la manda al crearlo."
                     }
                 },
                 "required": [
@@ -8164,6 +8649,26 @@
                     "password_confirmation"
                 ],
                 "title": "StoreStaffRequest"
+            },
+            "UniversityResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "short_name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "short_name"
+                ],
+                "title": "UniversityResource"
             },
             "UpdateGroupRequest": {
                 "type": "object",

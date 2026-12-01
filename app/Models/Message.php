@@ -21,10 +21,15 @@ class Message extends Model
 
     public const TYPE_IMAGE = 'image';
 
+    /** Ubicación que el estudiante decidió compartir con su match (T-32, RF-20). */
+    public const TYPE_LOCATION = 'location';
+
     protected function casts(): array
     {
         return [
             'read_at' => 'datetime',
+            'latitude' => 'float',
+            'longitude' => 'float',
         ];
     }
 

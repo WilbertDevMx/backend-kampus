@@ -30,6 +30,7 @@ use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\SmsPasswordRecoveryController;
 use App\Http\Controllers\SwipeController;
+use App\Http\Controllers\UniversityController;
 use App\Http\Controllers\UserLocationController;
 use App\Http\Controllers\VideoCallController;
 use App\Http\Controllers\ZoneController;
@@ -80,6 +81,9 @@ Route::post('/forgot-password/sms/verify', [SmsPasswordRecoveryController::class
 // Rutas de usuario: requieren token y correo verificado (RF-01).
 Route::middleware(['auth:sanctum', 'verified'])->group(function () {
     Route::get('/user', fn (Request $request) => new UserResource($request->user()))->name('user.show');
+
+    // Catálogo de universidades activas, para estudiantes y staff (T-58).
+    Route::get('/universities', [UniversityController::class, 'index'])->name('universities.index');
 
     // Aviso de privacidad, normas de comunidad y eliminación de la cuenta (T-23, RF-04 y RF-16).
     Route::post('/legal/accept', [AccountController::class, 'acceptLegal'])->name('legal.accept');
@@ -148,6 +152,8 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
 
         // Matches (T-10, RF-07).
         Route::get('/matches', [MatchController::class, 'index'])->name('matches.index');
+        // Info del match (T-22): perfil completo y grupos en común; desde ahí se bloquea o reporta.
+        Route::get('/matches/{match}', [MatchController::class, 'show'])->whereNumber('match')->name('matches.show');
         Route::prefix('matches/{match}')
             ->whereNumber('match')
             ->name('matches.messages.')
@@ -157,6 +163,11 @@ Route::middleware(['auth:sanctum', 'verified'])->group(function () {
                     ->middleware('throttle:30,1')
                     ->name('store');
                 Route::patch('/messages/read', [MessageController::class, 'markRead'])->name('read');
+                // El emisor elimina una ubicación que compartió (T-32).
+                Route::delete('/messages/{message}', [MessageController::class, 'destroy'])
+                    ->whereNumber('message')
+                    ->middleware('throttle:30,1')
+                    ->name('destroy');
             });
 
         // Videollamada 1 a 1 con LiveKit (T-19, RF-10).

@@ -5,6 +5,7 @@ namespace App\Http\Requests\Admin;
 use App\Enums\GroupCategory;
 use App\Enums\UserRole;
 use App\Models\User;
+use App\Support\Images\ImageUpload;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -40,7 +41,18 @@ class StoreOfficialGroupRequest extends FormRequest
             ],
             // Estudiante que administrará el grupo: el staff no usa las funciones sociales.
             'admin_user_id' => ['bail', 'nullable', 'integer'],
+            // Portada opcional (T-61): el staff no puede usar `POST /groups/{group}/image`, que es de los
+            // estudiantes que administran el grupo, así que la manda al crearlo.
+            'image' => ['nullable', ...ImageUpload::rules()],
         ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return ImageUpload::messages('image');
     }
 
     /**
